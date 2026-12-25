@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node --check app.js && node --test tests/*.mjs",
+    "test": "node --check app.js && node --check i18n.js && node --test tests/*.mjs",
     "build": "node build.mjs"
   }
 }
