@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>HourWeave — Meeting times across three cities</title>
-<meta name="description" content="Find an hour that fits three workdays, even when one city has already crossed midnight. Read three local clocks against one UTC day. Export the selected hour as a calendar event.">
+<meta name="description" content="Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.">
 <link rel="canonical" href="https://lttlin.github.io/HourWeave/">
 <link rel="help" href="https://lttlin.github.io/tools/hourweave/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lttlin">
 <meta property="og:title" content="HourWeave — Meeting times across three cities">
-<meta property="og:description" content="Find an hour that fits three workdays, even when one city has already crossed midnight. Read three local clocks against one UTC day. Export the selected hour as a calendar event.">
+<meta property="og:description" content="Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.">
 <meta property="og:url" content="https://lttlin.github.io/HourWeave/">
 <meta property="og:image" content="https://lttlin.github.io/share/HourWeave.png">
 <meta property="og:image:width" content="1200">
@@ -19,88 +19,88 @@
 <meta property="og:image:alt" content="HourWeave · Meeting times across three cities">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HourWeave — Meeting times across three cities">
-<meta name="twitter:description" content="Find an hour that fits three workdays, even when one city has already crossed midnight. Read three local clocks against one UTC day. Export the selected hour as a calendar event.">
+<meta name="twitter:description" content="Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.">
 <meta name="twitter:image" content="https://lttlin.github.io/share/HourWeave.png">
 <meta name="twitter:image:alt" content="HourWeave · Meeting times across three cities">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HourWeave","url":"https://lttlin.github.io/HourWeave/","description":"Find an hour that fits three workdays, even when one city has already crossed midnight. Read three local clocks against one UTC day. Export the selected hour as a calendar event.","operatingSystem":"Any","browserRequirements":"JavaScript","applicationCategory":"UtilitiesApplication","screenshot":"https://lttlin.github.io/share/HourWeave.png","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://github.com/lttlin/HourWeave/blob/main/LICENSE","sameAs":"https://github.com/lttlin/HourWeave","featureList":"Find an hour that fits three workdays, even when one city has already crossed midnight.","mainEntityOfPage":"https://lttlin.github.io/tools/hourweave/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HourWeave","url":"https://lttlin.github.io/HourWeave/","description":"Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.","operatingSystem":"Any","browserRequirements":"JavaScript","applicationCategory":"UtilitiesApplication","screenshot":"https://lttlin.github.io/share/HourWeave.png","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://github.com/lttlin/HourWeave/blob/main/LICENSE","sameAs":"https://github.com/lttlin/HourWeave","featureList":"Find a meeting time that fits three workdays, even across midnight.","mainEntityOfPage":"https://lttlin.github.io/tools/hourweave/"}</script>
     <meta
       name="description"
-      content="Line up working hours across cities on a single UTC day. Mark a shared window and save the meeting as a calendar file."
+      content="Compare meeting times across three cities and save a shared time as a calendar file."
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
     <script defer src="./core.js"></script>
+    <script defer src="./i18n.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body>
     <header>
-      <img src="./mark.svg" width="32" height="32" alt="" /><b>HourWeave</b
-      ><small
-        ><span data-en>Time zones</span><span data-zh>时区对照</span></small
-      >
-      <button id="lang" type="button" aria-label="English / 中文">中文</button>
-      <a href="https://github.com/lttlin/HourWeave">GitHub ↗</a>
+      <img src="./mark.svg" width="32" height="32" alt="" />
+      <b>HourWeave</b>
+      <small data-text="subtitle"></small>
+      <select id="lang" data-label="language">
+        <option value="auto" data-text="auto">Auto</option>
+        <option value="en" lang="en">English</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+        <option value="ja" lang="ja">日本語</option>
+        <option value="ko" lang="ko">한국어</option>
+        <option value="es" lang="es">Español</option>
+      </select>
+      <a href="https://github.com/lttlin/HourWeave">GitHub <span aria-hidden="true">↗</span></a>
     </header>
     <main>
       <section class="intro">
-        <h1>
-          <span data-en>When can we all meet?</span
-          ><span data-zh>大家几点都有空？</span>
-        </h1>
-        <p>
-          <span data-en
-            >Choose three cities. Each column is the same moment around the
-            world.</span
-          ><span data-zh
-            >选三个城市，每一列都是同一个时刻。点击时间格选定会议。</span
-          >
-        </p>
+        <h1 data-text="heading"></h1>
+        <p data-text="intro"></p>
       </section>
-      <div class="desk">
-        <section class="stage">
-          <div class="key">
-            <b
-              >■ <span data-en>Working hours</span
-              ><span data-zh>工作时间</span></b
-            ><span
-              >□ <span data-en>Off hours</span
-              ><span data-zh>休息时间</span></span
-            ><span
-              ><span data-en>Select a column</span
-              ><span data-zh>点击一列选择时间</span></span
-            >
-          </div>
-          <div id="table"></div>
-          <div id="suggest"></div>
-        </section>
-        <section class="tools">
-          <label
-            ><span data-en>Date in UTC</span><span data-zh>UTC 日期</span
-            ><input
-              type="date"
-              id="date"
-              min="1970-01-01"
-              max="2099-12-31" /></label
-          ><label
-            ><span data-en>Local start hour</span><span data-zh>上班时间</span
-            ><select id="lo"></select></label
-          ><label
-            ><span data-en>Local end hour</span><span data-zh>下班时间</span
-            ><select id="hi"></select></label
-          ><button id="save" class="main">
-            <span data-en>Save 1 hour · ICS</span
-            ><span data-zh>保存一小时 · ICS</span> ↓
-          </button>
-        </section>
+      <div class="tools">
+        <label>
+          <span data-text="date"></span>
+          <input type="date" id="date" min="1970-01-01" max="2099-12-31" required />
+        </label>
+        <label>
+          <span data-text="start"></span>
+          <select id="start"></select>
+        </label>
+        <label>
+          <span data-text="duration"></span>
+          <select id="duration"></select>
+        </label>
+        <label>
+          <span data-text="lo"></span>
+          <select id="lo"></select>
+        </label>
+        <label>
+          <span data-text="hi"></span>
+          <select id="hi"></select>
+        </label>
       </div>
-      <footer>
-        <span id="status" role="status"></span
-        ><span
-          ><span data-en
-            >Local dates shown as MM/DD · Drag sideways for all 24 hours</span
-          ><span data-zh>日期按月/日显示 · 横滑查看全天</span></span
-        >
-      </footer>
+      <section class="recommend" aria-labelledby="shared">
+        <div class="recommend-title">
+          <h2 id="shared" data-text="shared"></h2>
+          <small id="more" hidden></small>
+        </div>
+        <div id="suggest" role="group" aria-labelledby="shared" aria-describedby="more"></div>
+        <p id="notice" role="alert" hidden></p>
+      </section>
+      <section id="comparison" data-label="comparison"></section>
+      <div class="result">
+        <p id="status" role="status" aria-atomic="true"></p>
+        <button id="save" class="main" type="button" disabled>
+          <span data-text="save"></span> <span aria-hidden="true">↓</span>
+        </button>
+      </div>
+      <section id="timeline" aria-labelledby="strip">
+        <div class="key">
+          <h2 id="strip" data-text="strip"></h2>
+          <span class="yes" data-text="fits"></span>
+          <span data-text="outside"></span>
+          <span class="chosen" data-text="chosen"></span>
+        </div>
+        <div id="table" role="group" aria-describedby="help" aria-labelledby="strip"></div>
+        <small id="help" data-text="help"></small>
+      </section>
     </main>
   </body>
 </html>
