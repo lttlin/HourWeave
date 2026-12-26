@@ -52,7 +52,10 @@
     <main>
       <section class="intro">
         <h1 data-text="heading"></h1>
-        <p data-text="intro"></p>
+        <div class="intro-line">
+          <p data-text="intro"></p>
+          <button id="example" type="button"></button>
+        </div>
       </section>
       <div class="tools">
         <label>
@@ -67,14 +70,31 @@
           <span data-text="duration"></span>
           <select id="duration"></select>
         </label>
-        <label>
-          <span data-text="lo"></span>
-          <select id="lo"></select>
-        </label>
-        <label>
-          <span data-text="hi"></span>
-          <select id="hi"></select>
-        </label>
+        <div class="mode">
+          <span id="modeTitle" data-text="workHours"></span>
+          <div class="switch" role="radiogroup" aria-labelledby="modeTitle">
+            <label>
+              <input type="radio" name="hoursMode" id="sharedMode" value="shared" checked />
+              <span data-text="sameHours"></span>
+            </label>
+            <label>
+              <input type="radio" name="hoursMode" id="cityMode" value="city" />
+              <span data-text="byCity"></span>
+            </label>
+          </div>
+        </div>
+        <div id="commonHours">
+          <div class="hours-title">
+            <span><span data-text="from"></span> → <span data-text="to"></span></span>
+            <span class="next" id="overnight" data-text="nextDay" hidden></span>
+          </div>
+          <div class="hour-pair">
+            <select id="lo" data-label="lo"></select>
+            <span aria-hidden="true">→</span>
+            <select id="hi" data-label="hi"></select>
+          </div>
+        </div>
+        <p id="hoursTip" data-text="hoursTip" hidden></p>
       </div>
       <section class="recommend" aria-labelledby="shared">
         <div class="recommend-title">
@@ -82,11 +102,17 @@
           <small id="more" hidden></small>
         </div>
         <div id="suggest" role="group" aria-labelledby="shared" aria-describedby="more"></div>
-        <p id="notice" role="alert" hidden></p>
+        <div class="problem" hidden>
+          <p id="notice" role="alert"></p>
+          <button id="resolve" type="button" aria-describedby="notice"></button>
+        </div>
       </section>
       <section id="comparison" data-label="comparison"></section>
       <div class="result">
-        <p id="status" role="status" aria-atomic="true"></p>
+        <div role="status" aria-atomic="true">
+          <p id="status"></p>
+          <p id="conflicts" hidden></p>
+        </div>
         <button id="save" class="main" type="button" disabled>
           <span data-text="save"></span> <span aria-hidden="true">↓</span>
         </button>
