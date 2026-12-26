@@ -96,7 +96,8 @@ test('midnight is a valid end at 24:00, later minutes require an open next day',
 })
 
 test('invalid settings and no overlap cannot export, a wider day restores all starts', () => {
-  for (const [lo, hi] of [[-1, 60], [540, 540], [600, 540], [900, 1441], [0, NaN]]) {
+  for (const [lo, hi] of [[-1, 60], [540, 540], [0, 0], [1440, 600], [540, -30],
+    [540.5, 60], [900, 1441], [0, NaN]]) {
     assert.equal(workdayValid(lo, hi), false)
     assert.deepEqual(schedule(summer, 60, lo, hi, cities), [])
   }

@@ -8,6 +8,21 @@
   --paper: color-mix(in srgb, var(--ink) 5%, var(--bg));
   --free: #aee1c6;
   --off: #d8e1e7;
+  --warning: #903f18;
+  --warning-bg: #ffe4cf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #e3eeef;
+    --bg: #132127;
+    --accent: #70dfc9;
+    --on: #092927;
+    --free: #195549;
+    --off: #2a3c49;
+    --warning: #ffbd90;
+    --warning-bg: #533220;
+  }
 }
 * {
   box-sizing: border-box;
@@ -99,8 +114,24 @@ p,
 small {
   color: var(--muted);
 }
-.intro p {
-  margin-top: 10px;
+.intro-line {
+  display: flex;
+  gap: 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+#example {
+  flex: none;
+  border: none;
+  color: var(--accent);
+  padding: 5px 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.intro-line p {
+  min-width: 0;
 }
 input,
 select,
@@ -149,26 +180,111 @@ button:disabled {
   outline-offset: 3px;
 }
 [aria-invalid='true'] {
-  border-color: #a1361b;
+  border-color: var(--warning);
 }
 .tools {
   display: grid;
-  grid-template-columns: 1.15fr repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(166px, 1.16fr) minmax(100px, 0.78fr) minmax(132px, 0.9fr)
+    minmax(185px, 1.33fr) minmax(203px, 1.45fr);
   gap: 18px;
   align-items: end;
 }
-label {
+label,
+.mode,
+.hours-title {
   min-width: 0;
   font-size: 14px;
   font-weight: 600;
 }
-label input,
-label select {
+.tools > label input,
+.tools > label select {
   display: block;
   margin-top: 7px;
   font-size: 16px;
   font-weight: 450;
   height: 46px;
+}
+.switch,
+.hour-pair,
+#copyHours {
+  margin-top: 7px;
+}
+.switch {
+  display: flex;
+}
+.switch label {
+  position: relative;
+  flex: 1;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.switch span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px 0 0 8px;
+  min-height: 46px;
+  text-align: center;
+}
+.switch label + label span {
+  border-radius: 0 8px 8px 0;
+}
+.switch input:hover + span {
+  background: var(--paper);
+}
+.switch input:checked + span {
+  background: var(--accent);
+  color: var(--on);
+  border-color: var(--accent);
+}
+.switch input:focus-visible + span {
+  position: relative;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+.hours-title,
+.hour-pair {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hours-title {
+  flex-wrap: wrap;
+  gap: 2px 7px;
+}
+.hour-pair select {
+  flex: 1 1 0;
+  height: 46px;
+  padding: 6px;
+}
+.hour-pair span {
+  color: var(--muted);
+}
+#hoursTip {
+  align-self: center;
+  font-size: 14px;
+}
+.city-hours {
+  margin-top: auto;
+  padding-top: 13px;
+}
+.city-hours .hours-title {
+  font-size: 13px;
+  color: var(--muted);
+}
+#copyHours {
+  width: 100%;
+  font-size: 14px;
+  color: var(--accent);
+  padding: 6px;
+  min-height: 46px;
 }
 .recommend {
   min-height: 86px;
@@ -191,15 +307,30 @@ label select {
 .suggestion {
   background: var(--free);
   border-color: transparent;
-  color: #004439;
+  color: var(--ink);
   min-width: 76px;
 }
 .suggestion:hover:not(:disabled, [aria-pressed='true']) {
-  background: #93d6b2;
+  background: color-mix(in srgb, var(--free), var(--accent) 20%);
 }
-#notice {
-  color: #873913;
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+#notice,
+#conflicts {
+  color: var(--warning);
   font-size: 15px;
+}
+#resolve {
+  color: var(--accent);
+  font-size: 14px;
+  border-color: currentColor;
+}
+#conflicts {
+  margin-top: 4px;
 }
 #comparison {
   display: grid;
@@ -208,6 +339,8 @@ label select {
   border-block: 1px solid var(--line);
 }
 .place {
+  display: flex;
+  flex-direction: column;
   padding: 0 clamp(12px, 1.8vw, 28px);
   min-width: 0;
 }
@@ -236,12 +369,12 @@ label select {
   flex: 0 0 23px;
   height: 23px;
   border-radius: 50%;
-  background: var(--off);
-  color: #374962;
+  background: var(--warning-bg);
+  color: var(--warning);
   font-weight: bold;
 }
 .state.yes {
-  color: #004439;
+  color: var(--ink);
   background: var(--free);
 }
 .times {
@@ -343,11 +476,11 @@ time::before {
   font: 13px ui-monospace, monospace;
   border-radius: 4px;
   background: var(--off);
-  color: #374962;
+  color: var(--ink);
 }
 .slot.yes {
   background: var(--free);
-  color: #004439;
+  color: var(--ink);
 }
 .slot.chosen {
   background: var(--accent);
@@ -356,12 +489,12 @@ time::before {
 }
 .slot:hover:not(:disabled) {
   background: var(--ink);
-  color: var(--on);
+  color: var(--bg);
 }
 .slot:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
-  box-shadow: inset 0 0 0 2px white;
+  box-shadow: inset 0 0 0 2px var(--bg);
 }
 #help {
   display: block;
@@ -382,6 +515,28 @@ time::before {
   }
   .head {
     gap: 5px;
+  }
+}
+@media (min-width: 801px) and (max-width: 960px) {
+  .tools {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .tools > * {
+    grid-column: span 3;
+  }
+  .tools > label {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+  .city-hours .hour-pair {
+    gap: 3px;
+  }
+  .city-hours select {
+    padding: 5px 0 5px 2px;
+  }
+  .city-hours .hours-title {
+    font-size: 12px;
   }
 }
 @media (max-width: 800px) {
@@ -409,7 +564,11 @@ time::before {
     height: 44px;
   }
   .intro {
-    margin: 22px 0 18px;
+    margin: 22px 0 10px;
+  }
+  .intro-line {
+    display: block;
+    margin-top: 10px;
   }
   .intro p,
   #status {
@@ -419,13 +578,31 @@ time::before {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  .tools label:first-child {
+  .tools > label:first-child,
+  .mode,
+  #commonHours,
+  #hoursTip,
+  .city-hours {
     grid-column: 1 / -1;
   }
-  label select,
-  label input {
+  .tools > label select,
+  .tools > label input {
     margin-top: 4px;
     padding: 8px;
+  }
+  .hour-pair,
+  .switch,
+  #copyHours {
+    margin-top: 4px;
+  }
+  .city-hours {
+    padding-top: 2px;
+  }
+  .city-hours .hour-pair select {
+    height: 44px;
+  }
+  #copyHours {
+    min-height: 44px;
   }
   .recommend {
     align-items: stretch;
@@ -495,6 +672,15 @@ time::before {
     height: 16px;
     font-size: 12px;
   }
+  .times {
+    font-size: 12px;
+  }
+  time {
+    column-gap: 4px;
+  }
+}
+@media (max-width: 420px), (min-width: 801px) and (max-width: 1050px) {
+  .city-hours select,
   .city,
   #lang {
     appearance: none;
@@ -505,12 +691,6 @@ time::before {
     background-repeat: no-repeat;
     background-position: right 9px center, right 4px center;
     padding-right: 16px;
-  }
-  .times {
-    font-size: 12px;
-  }
-  time {
-    column-gap: 4px;
   }
 }
 @media (max-width: 360px) {

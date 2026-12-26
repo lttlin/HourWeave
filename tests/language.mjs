@@ -18,7 +18,10 @@ test('the native menu, labels, cities and dynamic copy cover the same six langua
       assert.ok(words[key]?.trim(), key)
     assert.equal(new Set(words.names).size, 16)
     for (const key of ['minutes', 'city', 'count']) assert.match(words[key], /\{n\}/)
-    for (const key of ['invalidDate', 'invalidHours', 'none', 'from', 'to', 'nextDay', 'save'])
+    assert.match(words.editCity, /\{city\}/)
+    for (const key of ['invalidDate', 'invalidHours', 'none', 'from', 'to', 'nextDay', 'save',
+      'example', 'restore', 'workHours', 'byCity', 'sameHours', 'copyAll', 'copied', 'undo', 'undone',
+      'editHours', 'hoursTip', 'shorter', 'outside'])
       assert.ok(words[key].trim())
   }
 })

@@ -4,6 +4,37 @@ const minuteMs = 60000
 const step = 30
 const durations = [30, 60, 90]
 const starts = Array.from({ length: 1440 / step }, (_, i) => i * step)
+const cities = {
+  London: 'Europe/London',
+  Lisbon: 'Europe/Lisbon',
+  Berlin: 'Europe/Berlin',
+  'New York': 'America/New_York',
+  Toronto: 'America/Toronto',
+  Chicago: 'America/Chicago',
+  'Los Angeles': 'America/Los_Angeles',
+  Dubai: 'Asia/Dubai',
+  Mumbai: 'Asia/Kolkata',
+  Shanghai: 'Asia/Shanghai',
+  Singapore: 'Asia/Singapore',
+  Seoul: 'Asia/Seoul',
+  Tokyo: 'Asia/Tokyo',
+  Sydney: 'Australia/Sydney',
+  Auckland: 'Pacific/Auckland',
+  'São Paulo': 'America/Sao_Paulo',
+}
+
+const nightExample = {
+  date: '2026-03-16',
+  start: '18:00',
+  duration: 90,
+  separate: true,
+  common: { lo: 540, hi: 1020 },
+  places: [
+    { city: 'New York', lo: 540, hi: 1020 },
+    { city: 'London', lo: 720, hi: 1200 },
+    { city: 'Mumbai', lo: 1380, hi: 60 },
+  ],
+}
 
 function pad(x) {
   return String(x).padStart(2, '0')
@@ -50,7 +81,8 @@ function localMinutes(utc, zone) {
 }
 
 function workdayValid(lo, hi) {
-  return Number.isInteger(lo) && Number.isInteger(hi) && 0 <= lo && lo < hi && hi <= 1440
+  return Number.isInteger(lo) && Number.isInteger(hi) &&
+    lo >= 0 && lo < 1440 && hi >= 0 && hi <= 1440 && lo !== hi
 }
 
 function ranges(minutes, duration, lo, hi) {
@@ -58,34 +90,66 @@ function ranges(minutes, duration, lo, hi) {
   return starts.map((start) => {
     const end = start + duration
     // A meeting ending exactly at closing time fits. Its end is not occupied.
-    let fits = true
+    let outside = null
     for (let i = start; i < end; i++) {
-      if (minutes[i].minute < lo || minutes[i].minute >= hi) {
-        fits = false
+      const local = minutes[i]
+      // An overnight shift covers both sides of local midnight every day.
+      const open = lo < hi
+        ? local.minute >= lo && local.minute < hi
+        : local.minute >= lo || local.minute < hi
+      if (!open) {
+        outside = local
         break
       }
     }
-    return { start: minutes[start], end: minutes[end], fits }
+    return { start: minutes[start], end: minutes[end], fits: !outside, outside }
   })
 }
 
 function schedule(utc, duration, lo, hi, cities, getMinutes = localMinutes) {
-  if (!Number.isFinite(utc) || !durations.includes(duration) || !workdayValid(lo, hi))
-    return []
-  const rows = ['UTC', ...cities].map((zone) =>
+  const shifts = cities.map((zone) => ({ zone, lo, hi }))
+  return scheduleByCity(utc, duration, shifts, getMinutes)
+}
+
+function scheduleByCity(utc, duration, shifts, getMinutes = localMinutes) {
+  if (!Number.isFinite(utc) || !durations.includes(duration) || !shifts.length ||
+    shifts.some(({ lo, hi }) => !workdayValid(lo, hi))) return []
+  const reference = getMinutes(utc, 'UTC')
+  const rows = shifts.map(({ zone, lo, hi }) =>
     ranges(getMinutes(utc, zone), duration, lo, hi),
   )
   return starts.map((start, i) => {
     const local = rows.map((row) => row[i])
-    const count = local.slice(1).filter((range) => range.fits).length
+    const count = local.filter((range) => range.fits).length
+    const shared = count === shifts.length
+    const end = start + duration
+    // The UTC row summarizes the cities. It has no work hours of its own.
+    local.unshift({ start: reference[start], end: reference[end], fits: shared })
     return {
       start: utc + start * minuteMs,
-      end: utc + (start + duration) * minuteMs,
+      end: utc + end * minuteMs,
       local,
       count,
-      shared: count === cities.length,
+      shared,
     }
   })
+}
+
+// Offer only a verified fit. Preserve as much meeting time as possible, then
+// prefer the closest start on this UTC date (the earlier one on a tie).
+function shorterMeeting(utc, duration, shifts, selected, getMinutes = localMinutes) {
+  for (const length of durations.slice().reverse()) {
+    if (length >= duration) continue
+    const day = scheduleByCity(utc, length, shifts, getMinutes)
+    let best = null
+    for (const [index, item] of day.entries()) {
+      if (!item.shared) continue
+      if (best === null || Math.abs(index - selected) < Math.abs(best - selected))
+        best = index
+    }
+    if (best !== null) return { duration: length, index: best }
+  }
+  return null
 }
 
 function iso(t) {
@@ -118,5 +182,5 @@ function calendar(meeting, summary, names, now = Date.now()) {
 if (typeof module !== 'undefined')
   module.exports = {
     pad, clock, utcDay, localMinutes, workdayValid, ranges, schedule, calendar, iso,
-    starts, durations,
+    starts, durations, cities, nightExample, scheduleByCity, shorterMeeting,
   }
