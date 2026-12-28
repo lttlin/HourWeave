@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>HourWeave — Meeting times across three cities</title>
-<meta name="description" content="Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.">
+<meta name="description" content="Check whether the same meeting time works across cities and weeks. Keep the UTC start fixed and see how local working hours and clock changes affect each week. Choose a time that fits all three cities.">
 <link rel="canonical" href="https://lttlin.github.io/HourWeave/">
 <link rel="help" href="https://lttlin.github.io/tools/hourweave/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lttlin">
 <meta property="og:title" content="HourWeave — Meeting times across three cities">
-<meta property="og:description" content="Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.">
+<meta property="og:description" content="Check whether the same meeting time works across cities and weeks. Keep the UTC start fixed and see how local working hours and clock changes affect each week. Choose a time that fits all three cities.">
 <meta property="og:url" content="https://lttlin.github.io/HourWeave/">
 <meta property="og:image" content="https://lttlin.github.io/share/HourWeave.png">
 <meta property="og:image:width" content="1200">
@@ -19,10 +19,10 @@
 <meta property="og:image:alt" content="HourWeave · Meeting times across three cities">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HourWeave — Meeting times across three cities">
-<meta name="twitter:description" content="Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.">
+<meta name="twitter:description" content="Check whether the same meeting time works across cities and weeks. Keep the UTC start fixed and see how local working hours and clock changes affect each week. Choose a time that fits all three cities.">
 <meta name="twitter:image" content="https://lttlin.github.io/share/HourWeave.png">
 <meta name="twitter:image:alt" content="HourWeave · Meeting times across three cities">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HourWeave","url":"https://lttlin.github.io/HourWeave/","description":"Find a meeting time that fits three workdays, even across midnight. Choose 30, 60 or 90 minutes and compare three local clocks on a UTC timeline. Save a shared slot as a calendar event.","operatingSystem":"Any","browserRequirements":"JavaScript","applicationCategory":"UtilitiesApplication","screenshot":"https://lttlin.github.io/share/HourWeave.png","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://github.com/lttlin/HourWeave/blob/main/LICENSE","sameAs":"https://github.com/lttlin/HourWeave","featureList":"Find a meeting time that fits three workdays, even across midnight.","mainEntityOfPage":"https://lttlin.github.io/tools/hourweave/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HourWeave","url":"https://lttlin.github.io/HourWeave/","description":"Check whether the same meeting time works across cities and weeks. Keep the UTC start fixed and see how local working hours and clock changes affect each week. Choose a time that fits all three cities.","operatingSystem":"Any","browserRequirements":"JavaScript","applicationCategory":"UtilitiesApplication","screenshot":"https://lttlin.github.io/share/HourWeave.png","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"isAccessibleForFree":true,"license":"https://github.com/lttlin/HourWeave/blob/main/LICENSE","sameAs":"https://github.com/lttlin/HourWeave","featureList":"Check whether the same meeting time works across cities and weeks.","mainEntityOfPage":"https://lttlin.github.io/tools/hourweave/"}</script>
     <meta
       name="description"
       content="Compare meeting times across three cities and save a shared time as a calendar file."
@@ -107,7 +107,7 @@
           <button id="resolve" type="button" aria-describedby="notice"></button>
         </div>
       </section>
-      <section id="comparison" data-label="comparison"></section>
+      <section id="comparison" data-label="comparison" tabindex="-1"></section>
       <div class="result">
         <div role="status" aria-atomic="true">
           <p id="status"></p>
@@ -117,6 +117,32 @@
           <span data-text="save"></span> <span aria-hidden="true">↓</span>
         </button>
       </div>
+      <details id="weekly">
+        <summary id="weekToggle" data-text="weekly"></summary>
+        <div class="week-controls">
+          <select id="weekCount" data-label="weekly">
+            <option value="4" data-text="fourWeeks"></option>
+            <option value="6" data-text="sixWeeks"></option>
+          </select>
+          <p id="weekHelp" data-text="weekHelp"></p>
+          <button id="dstExample" type="button"></button>
+        </div>
+        <div class="week-result">
+          <div role="status" aria-atomic="true">
+            <strong id="weekStatus"></strong>
+            <p id="weekAdvice"></p>
+          </div>
+          <button type="button" id="useWeekly" hidden></button>
+        </div>
+        <div id="weekPreview" hidden>
+          <div id="weekColumns" class="week-grid" aria-hidden="true"></div>
+          <div id="weekList" role="group" aria-labelledby="weekToggle" aria-describedby="weekHelp"></div>
+          <div class="week-footer">
+            <small data-text="weekDelta"></small>
+            <a href="#comparison" id="inspectWeek"></a>
+          </div>
+        </div>
+      </details>
       <section id="timeline" aria-labelledby="strip">
         <div class="key">
           <h2 id="strip" data-text="strip"></h2>

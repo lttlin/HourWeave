@@ -36,6 +36,16 @@ const nightExample = {
   ],
 }
 
+const marchExample = {
+  date: '2026-03-02',
+  start: '15:00',
+  duration: 60,
+  separate: false,
+  common: { lo: 540, hi: 1020 },
+  places: ['New York', 'London', 'Berlin'].map((city) => ({ city, lo: 540, hi: 1020 })),
+  weeks: 6,
+}
+
 function pad(x) {
   return String(x).padStart(2, '0')
 }
@@ -135,6 +145,57 @@ function scheduleByCity(utc, duration, shifts, getMinutes = localMinutes) {
   })
 }
 
+// Keep at most six UTC days of conversions and schedules in this page.
+// A different start, language or selected occurrence reuses the same columns.
+function createPlanner(convert = localMinutes) {
+  const minutes = new Map()
+  const days = new Map()
+  function cached(map, key, limit, compute) {
+    const value = map.has(key) ? map.get(key) : compute()
+    map.delete(key)
+    map.set(key, value)
+    if (map.size > limit) map.delete(map.keys().next().value)
+    return value
+  }
+  function minutesFor(utc, zone) {
+    return cached(minutes, utc + '/' + zone, 24, () => convert(utc, zone))
+  }
+  function dayFor(utc, duration, shifts) {
+    const key = JSON.stringify([utc, duration, shifts])
+    return cached(days, key, 6, () => scheduleByCity(utc, duration, shifts, minutesFor))
+  }
+  return { minutesFor, dayFor }
+}
+
+const weekMs = 7 * 1440 * minuteMs
+
+function weekDates(first, count) {
+  if (![4, 6].includes(count) || !Number.isInteger(first) || first < 0 ||
+    first % (1440 * minuteMs) !== 0 || first + (count - 1) * weekMs > utcDay('2099-12-31'))
+    return []
+  return Array.from({ length: count }, (_, i) => first + i * weekMs)
+}
+
+function compareWeeks(days, index) {
+  if (![4, 6].includes(days.length) || !Number.isInteger(index) || starts[index] === undefined ||
+    days.some((day) => day.length !== starts.length)) return null
+  const occurrences = days.map((day) => day[index])
+  const base = occurrences[0].local
+  const weeks = occurrences.map((meeting) => ({
+    meeting,
+    // At a fixed UTC instant, offset differences are the local clock shifts.
+    // Compare both ends independently, even across midnight or a clock change.
+    changes: meeting.local.map(({ start, end }, i) => ({
+      start: start.offset - base[i].start.offset,
+      end: end.offset - base[i].end.offset,
+    })),
+  }))
+  const common = starts.flatMap((_, i) => days.every((day) => day[i].shared) ? [i] : [])
+  const nearest = common.reduce((best, i) =>
+    best === null || Math.abs(index - i) < Math.abs(index - best) ? i : best, null)
+  return { weeks, common, nearest, fits: occurrences.filter((m) => m.shared).length }
+}
+
 // Offer only a verified fit. Preserve as much meeting time as possible, then
 // prefer the closest start on this UTC date (the earlier one on a tie).
 function shorterMeeting(utc, duration, shifts, selected, getMinutes = localMinutes) {
@@ -182,5 +243,6 @@ function calendar(meeting, summary, names, now = Date.now()) {
 if (typeof module !== 'undefined')
   module.exports = {
     pad, clock, utcDay, localMinutes, workdayValid, ranges, schedule, calendar, iso,
-    starts, durations, cities, nightExample, scheduleByCity, shorterMeeting,
+    starts, durations, cities, nightExample, marchExample, scheduleByCity, shorterMeeting,
+    createPlanner, weekDates, compareWeeks,
   }
