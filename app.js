@@ -8,18 +8,11 @@ let activeRow = 0
 let individualReady = false
 let beforeCopy = null
 let beforeExample = null
+let beforeMarch = null
 let shifts = []
-let cachedDay
-const cache = new Map()
-
-function minutesFor(utc, zone) {
-  if (utc !== cachedDay) {
-    cache.clear()
-    cachedDay = utc
-  }
-  if (!cache.has(zone)) cache.set(zone, localMinutes(utc, zone))
-  return cache.get(zone)
-}
+const { minutesFor, dayFor } = createPlanner()
+let weekAnchor = null
+let preview = null
 
 function add(parent, tag, className, text = '') {
   const element = document.createElement(tag)
@@ -178,13 +171,14 @@ function currentPlan() {
     places: pickers.map((picker, i) => ({
       city: picker.value, ...readHours(individual[i]),
     })),
-    individualReady, beforeCopy, activeRow,
+    individualReady, beforeCopy, activeRow, weekAnchor,
+    weeks: Number($('weekCount').value),
   }
 }
 
-$('example').onclick = () => {
-  const plan = beforeExample || nightExample
-  beforeExample = beforeExample ? null : currentPlan()
+function loadPlan(plan) {
+  weekAnchor = plan.weekAnchor ?? null
+  if (plan.weeks) $('weekCount').value = plan.weeks
   copyStatus.textContent = ''
   $('date').value = plan.date
   $('start').value = plan.start
@@ -199,6 +193,20 @@ $('example').onclick = () => {
   beforeCopy = plan.beforeCopy ?? null
   activeRow = plan.activeRow ?? 0
   refresh()
+}
+
+function toggleMarch() {
+  const plan = beforeMarch || marchExample
+  beforeMarch = beforeMarch ? null : currentPlan()
+  loadPlan(plan)
+}
+
+$('dstExample').onclick = toggleMarch
+$('example').onclick = () => {
+  if (beforeMarch) return toggleMarch()
+  const plan = beforeExample || nightExample
+  beforeExample = beforeExample ? null : currentPlan()
+  loadPlan(plan)
 }
 
 const suggestions = starts.map((minute, index) => {
@@ -392,7 +400,7 @@ function selectStart(index, row = activeRow) {
     })
   })
   const { start, end } = meeting.local[0]
-  $('status').textContent = start.time + ' → ' + end.time +
+  $('status').textContent = start.date + ' · ' + start.time + ' → ' + end.time +
     (end.date !== start.date ? ' ' + words.nextDay : '') + ' UTC · ' +
     words.count.replace('{n}', meeting.count) +
     (!meeting.shared && firstShared !== -1 ? ' · ' + words.choose : '')
@@ -402,17 +410,19 @@ function selectStart(index, row = activeRow) {
   if (firstShared === -1) offerRecovery(index)
   revealSuggestion(suggestions[suggested])
   revealColumn(index)
+  updateWeeks()
 }
 
 function refresh() {
-  $('example').textContent = beforeExample ? words.restore : words.example
+  $('example').textContent = beforeExample || beforeMarch ? words.restore : words.example
+  $('dstExample').textContent = beforeMarch ? words.restore : words.dstExample
   const utc = utcDay($('date').value)
   shifts = updateHours()
   const invalidDate = utc === null || !$('date').validity.valid
   const errors = shifts.flatMap(({ lo, hi }, i) => workdayValid(lo, hi) ? [] : [i])
   const invalid = invalidDate || errors.length > 0
   setError($('date'), invalidDate)
-  meetings = invalid ? [] : scheduleByCity(utc, Number($('duration').value), shifts, minutesFor)
+  meetings = invalid ? [] : dayFor(utc, Number($('duration').value), shifts)
   const visible = suggestions.filter((button, i) => meetings[i]?.shared)
   const group = $('suggest')
   group.hidden = !visible.length
@@ -448,6 +458,7 @@ function refresh() {
       row.times.textContent = '—'
       row.state.hidden = true
     }
+    updateWeeks()
     return
   }
   rows.forEach((row, i) => {
@@ -466,6 +477,170 @@ function refresh() {
     })
   })
   selectStart($('start').selectedIndex)
+}
+
+function showWeekMessage(status) {
+  $('weekStatus').textContent = status
+  $('weekAdvice').textContent = ''
+  $('useWeekly').hidden = true
+  $('useWeekly').textContent = ''
+  $('useWeekly').onclick = null
+  $('weekPreview').hidden = true
+  $('weekList').replaceChildren()
+  $('weekColumns').replaceChildren()
+}
+
+// Convert at most one new UTC day per task. The start column and language
+// never affect these schedules, so a change to either only redraws the rows.
+function updateWeeks() {
+  if (!$('weekly').open) {
+    if (preview?.timer != null) {
+      clearTimeout(preview.timer)
+      preview = null
+    }
+    return
+  }
+  const count = Number($('weekCount').value)
+  const anchor = weekAnchor ?? utcDay($('date').value)
+  const dates = weekDates(anchor, count)
+  const duration = Number($('duration').value)
+  const key = JSON.stringify([anchor, count, duration, shifts])
+  if (preview && (!meetings.length || preview.key !== key)) {
+    clearTimeout(preview.timer)
+    preview = null
+  }
+  if (!meetings.length) return showWeekMessage($('notice').textContent)
+  if (!dates.length) return showWeekMessage(words.weekLimit)
+  if (preview?.days.length === count) return drawWeeks()
+  showWeekMessage(words.weekLoading)
+  if (preview) return
+  const task = { key, dates, days: [], undo: null }
+  const team = shifts
+  preview = task
+  function nextDay() {
+    if (task !== preview) return
+    if (!$('weekly').open) return updateWeeks()
+    task.days.push(dayFor(dates[task.days.length], duration, team))
+    if (task.days.length === count) {
+      task.timer = null
+      drawWeeks()
+    } else task.timer = setTimeout(nextDay, 0)
+  }
+  task.timer = setTimeout(nextDay, 80)
+}
+
+function pickWeek(date) {
+  // Inspecting an occurrence changes only the single meeting, not week 1.
+  weekAnchor = preview.dates[0]
+  $('date').value = date
+  refresh()
+}
+
+function clockChange(change) {
+  const signed = (value) => (value > 0 ? '+' : '') + value
+  const delta = change.start === change.end
+    ? signed(change.start)
+    : signed(change.start) + ' → ' + signed(change.end)
+  return words.minutes.replace('{n}', delta)
+}
+
+function weekCity(button, i, date, range, change, shifted) {
+  const cell = add(button, 'span', 'week-city')
+  cell.dataset.fit = range.fits
+  cell.dataset.city = pickers[i].value
+  add(cell, 'span', 'week-name', cityName(i))
+  const local = add(cell, 'span', 'week-local')
+  const { start, end, outside } = range
+  if (start.date !== date) add(local, 'small', 'week-day', start.date)
+  add(local, 'b', '', start.time + ' → ' + end.time)
+  if (start.date !== end.date) add(local, 'span', 'next', words.nextDay)
+  const offsets = 'UTC' + offsetLabel(start.offset) +
+    (start.offset !== end.offset ? ' → ' + offsetLabel(end.offset) : '')
+  const info = add(local, 'small', 'week-offset', offsets)
+  if (change.start || change.end) add(info, 'span', 'drift', clockChange(change))
+  if (shifted) add(local, 'small', 'week-shift', words.clockShift)
+  if (outside) add(local, 'small', 'week-conflict', '× ' + words.outside + ' · ' + outside.time)
+}
+
+function drawWeeks() {
+  const index = $('start').selectedIndex
+  const display = [index, $('date').value, document.documentElement.lang].join('/')
+  if (preview.display === display) return
+  preview.display = display
+  const { weeks, fits, nearest } = compareWeeks(preview.days, index)
+  const time = clock(starts[index])
+  const names = pickers.map((_, i) => cityName(i))
+  const list = $('weekList')
+  const columns = $('weekColumns')
+  columns.replaceChildren()
+  for (const name of ['UTC', ...names]) add(columns, 'span', '', name)
+  $('weekPreview').hidden = false
+  $('inspectWeek').textContent = words.inspect.replace('{date}', $('date').value) + ' ↑'
+  $('weekStatus').textContent = time + ' UTC · ' +
+    words.weekFits.replace('{n}', fits).replace('{total}', weeks.length)
+  $('weekAdvice').textContent = nearest === null ? words.weekNone : ''
+  const action = $('useWeekly')
+  if (preview.undo?.to !== index) preview.undo = null
+  const target = preview.undo?.from ?? nearest
+  action.hidden = target === null || target === index
+  if (action.hidden) {
+    action.onclick = null
+    action.textContent = ''
+  } else {
+    action.textContent = (preview.undo ? words.undoWeekly : words.useWeekly)
+      .replace('{time}', clock(starts[target]))
+    action.onclick = () => {
+      preview.undo = preview.undo ? null : { from: index, to: target }
+      selectStart(target)
+      action.focus()
+    }
+  }
+
+  // Reuse the buttons so changing the inspected week keeps keyboard focus.
+  while (list.children.length > weeks.length) list.lastElementChild.remove()
+  weeks.forEach(({ meeting, changes }, i) => {
+    const button = list.children[i] || add(list, 'button', 'week-grid week-row')
+    const reference = meeting.local[0]
+    const date = reference.start.date
+    const selected = $('date').value === date
+    button.type = 'button'
+    button.replaceChildren()
+    button.dataset.date = date
+    button.dataset.fit = meeting.shared
+    button.setAttribute('aria-pressed', selected)
+    const head = add(button, 'span', 'week-date')
+    add(head, 'b', '', date)
+    const end = reference.end.time + (reference.end.date !== date ? ' ' + words.nextDay : '')
+    add(head, 'small', '', time + ' → ' + end + ' UTC')
+    const state = meeting.shared ? '✓ ' + words.fits : '× ' + words.outside
+    add(head, 'small', 'week-state', state)
+    if (selected) add(head, 'span', 'week-selected', words.chosen)
+    const labels = ['UTC · ' + describe(reference), meeting.shared ? words.fits : conflictText(meeting)]
+    names.forEach((name, j) => {
+      const range = meeting.local[j + 1]
+      const change = changes[j + 1]
+      const previous = weeks[i - 1]?.meeting.local[j + 1]
+      const shifted = range.start.offset !== range.end.offset ||
+        (previous && previous.end.offset !== range.start.offset)
+      weekCity(button, j, date, range, change, shifted)
+      labels.push(name + ' · ' + describe(range))
+      if (range.start.offset === range.end.offset) labels.push('UTC' + offsetLabel(range.start.offset))
+      if (change.start || change.end) labels.push(clockChange(change))
+      if (shifted) labels.push(words.clockShift)
+    })
+    button.setAttribute('aria-label', labels.join(' · '))
+    button.onclick = () => pickWeek(date)
+  })
+}
+
+$('weekly').ontoggle = updateWeeks
+$('weekCount').onchange = () => {
+  const current = utcDay($('date').value)
+  const dates = weekDates(weekAnchor ?? current, Number($('weekCount').value))
+  if (dates.length && !dates.includes(current)) {
+    $('date').value = new Date(dates[0]).toISOString().slice(0, 10)
+    refresh()
+  } else updateWeeks()
 }
 
 $('save').onclick = () => {
@@ -494,7 +669,10 @@ $('start').value = '14:00'
 $('duration').value = '60'
 $('lo').value = '9'
 $('hi').value = '17'
-$('date').oninput = $('date').onchange = refresh
+$('date').oninput = $('date').onchange = () => {
+  weekAnchor = null
+  refresh()
+}
 for (const id of ['duration', 'sharedMode', 'cityMode']) $(id).onchange = refresh
 for (const pair of [common, ...individual]) {
   pair.lo.onchange = pair.hi.onchange = () => {

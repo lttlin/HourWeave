@@ -9,7 +9,9 @@ Find a meeting of 30, 60 or 90 minutes that fits three local workdays. Compare f
 <details>
 <summary>View the worked example</summary>
 
-![A night shift in Mumbai with two meeting times shared by London and New York](docs/practice.png)
+![Six weeks at 15:00 UTC with the last two meetings outside Berlin working hours](docs/practice.png)
+
+Expand the weekly comparison and select Try the March clock changes. At 15:00 UTC the last two meetings run past closing time in Berlin. Apply 14:00 UTC and check all six weeks. The calendar file covers the selected date only.
 
 </details>
 
@@ -35,7 +37,21 @@ The first time you select **By city**, each city inherits the shared hours. Swit
 
 ## Check the clocks in March
 
-Keep New York, London and Berlin. Compare 14:00 UTC on March 1 and March 16, 2026. New York moves from 09:00 to 10:00 while London and Berlin stay at 14:00 and 15:00. The two sides of the Atlantic change clocks on different dates.
+Expand **Compare 4 or 6 weeks at this UTC time** below the save button. Select **Try the March clock changes** to compare six Mondays starting March 2, 2026. All three cities work 09:00–17:00. The meeting starts at 15:00 UTC and lasts 60 minutes.
+
+| UTC dates | New York | London | Berlin | Result |
+| --- | --- | --- | --- | --- |
+| March 2 | 10:00–11:00 | 15:00–16:00 | 16:00–17:00 | Fits |
+| March 9, 16 and 23 | 11:00–12:00 | 15:00–16:00 | 16:00–17:00 | Fits |
+| March 30 and April 6 | 11:00–12:00 | 16:00–17:00 | 17:00–18:00 | Berlin is off work |
+
+New York changes clocks earlier than London and Berlin. Signed minutes show how each local time differs from week 1. A meeting that spans a clock change can have different shifts at the start and end. Local dates are shown when they differ from the UTC date.
+
+1. Choose **4 weeks** to see all four meetings fit. Switch back to **6 weeks** and select March 30. The single meeting above now shows Berlin’s conflict and saving is disabled.
+2. Choose **Use 14:00 UTC for all weeks**. All six dates fit. Saving now downloads just the March 30 meeting, 14:00–15:00 UTC. You can undo the time change or use **Restore my meeting** to leave the example.
+3. To try a schedule with no common start, keep six weeks and change the duration to 90 minutes. Each date has options, but no fixed UTC start fits all six.
+
+The chosen UTC date counts as week 1. Selecting a row keeps that first week fixed. Editing the date field starts a new comparison. If you shorten the preview past the selected date, selection returns to week 1. All dates must start by December 31, 2099. The comparison runs only when expanded and reuses the daily checks when you change the start time.
 
 ## Compare a half-hour zone
 
@@ -47,7 +63,7 @@ HourWeave uses the browser’s time-zone data to check each elapsed minute. Fini
 
 ### Does saving send invitations?
 
-The calendar file contains the selected UTC start and end, with no attendees. Nothing is sent. HourWeave checks the chosen hours only. It does not access calendars or exclude weekends or holidays.
+The weekly comparison is a preview. The ICS file contains one event for the selected date and UTC time, with no recurrence or attendees. A conflict on that date blocks export. Nothing is sent. HourWeave checks the chosen hours only. It does not access calendars or exclude weekends or holidays.
 
 ## Languages and privacy
 

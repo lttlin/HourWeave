@@ -88,7 +88,7 @@
           <button id="resolve" type="button" aria-describedby="notice"></button>
         </div>
       </section>
-      <section id="comparison" data-label="comparison"></section>
+      <section id="comparison" data-label="comparison" tabindex="-1"></section>
       <div class="result">
         <div role="status" aria-atomic="true">
           <p id="status"></p>
@@ -98,6 +98,32 @@
           <span data-text="save"></span> <span aria-hidden="true">↓</span>
         </button>
       </div>
+      <details id="weekly">
+        <summary id="weekToggle" data-text="weekly"></summary>
+        <div class="week-controls">
+          <select id="weekCount" data-label="weekly">
+            <option value="4" data-text="fourWeeks"></option>
+            <option value="6" data-text="sixWeeks"></option>
+          </select>
+          <p id="weekHelp" data-text="weekHelp"></p>
+          <button id="dstExample" type="button"></button>
+        </div>
+        <div class="week-result">
+          <div role="status" aria-atomic="true">
+            <strong id="weekStatus"></strong>
+            <p id="weekAdvice"></p>
+          </div>
+          <button type="button" id="useWeekly" hidden></button>
+        </div>
+        <div id="weekPreview" hidden>
+          <div id="weekColumns" class="week-grid" aria-hidden="true"></div>
+          <div id="weekList" role="group" aria-labelledby="weekToggle" aria-describedby="weekHelp"></div>
+          <div class="week-footer">
+            <small data-text="weekDelta"></small>
+            <a href="#comparison" id="inspectWeek"></a>
+          </div>
+        </div>
+      </details>
       <section id="timeline" aria-labelledby="strip">
         <div class="key">
           <h2 id="strip" data-text="strip"></h2>
